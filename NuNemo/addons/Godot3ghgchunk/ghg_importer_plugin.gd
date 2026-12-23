@@ -106,7 +106,11 @@ func read_ghgV1(f:File):
 	root.name = "GHG Characters"
 	
 	var vertices = PoolVector3Array()
+	var normals = PoolVector3Array()
 	var faces = PoolIntArray()
+	var uvs = PoolVector2Array()
+	var vcols = PoolColorArray()
+	
 	
 	var matrixes=[]
 	
@@ -231,7 +235,7 @@ func read_ghgV1(f:File):
 				bone_names.append("" + str(i))
 				
 			var skeleton = create_skeleton(root, bone_names, matrixes, parent_ids)
-			skeleton.localize_rests()			
+			skeleton.localize_rests()
 			f.seek(0)
 			while f.get_position() < f.get_len():
 				var Chunk = f.get_32()
@@ -249,28 +253,192 @@ func read_ghgV1(f:File):
 							var nz = unsigned16_to_signed16(f.get_16())
 							nz = float(nz) / 4096.0
 							vertices.append(Vector3(vx,vy,-vz))
+							normals.append(Vector3(0,0,nz))
 							fa+=1
 							fb+=1
 							fc+=1
 							var type4 = faceon==0
 							if type4:
 								faces.append_array([j+j+faceon-faceon-1+fa-j-j-1,j-j+faceon-faceon+1+fb-2-1,j+faceon-faceon+fc-j+2-4])
+								
+						var offset1a = f.get_16()
+						if offset1a == int(1):
+							f.get_32()
+							var uvcount = f.get_8()
+							var uvflg1 = f.get_8()
+							if uvflg1 == int(109):
+								for i in range(uvcount):
+									var uvx = unsigned16_to_signed16(f.get_16())
+									var uvy = unsigned16_to_signed16(f.get_16())
+									uvx = float(uvx) / 4096.0
+									uvy = float(uvy) / 4096.0
+									f.get_32()
+									uvs.append(Vector2(uvx,-uvy))
+								var offset1d = f.get_16()
+								if offset1d == int(0):
+									f.get_32()
+									var vcolcount = f.get_8()
+									var vcolflg1 = f.get_8()
+									if vcolflg1 == int(110):
+										for i in range(vcolcount):
+											var r = float(f.get_8()) / 127.0
+											var g = float(f.get_8()) / 127.0
+											var b = float(f.get_8()) / 127.0
+											var a = float(f.get_8()) / 127.0
+											vcols.append(Color(r,g,b,a))
+								elif offset1d == int(49157):
+									var vcolcount = f.get_8()
+									var vcolflg1 = f.get_8()
+									if vcolflg1 == int(110):
+										for i in range(vcolcount):
+											var r = float(f.get_8()) / 127.0
+											var g = float(f.get_8()) / 127.0
+											var b = float(f.get_8()) / 127.0
+											var a = float(f.get_8()) / 127.0
+											vcols.append(Color(r,g,b,a))
+							elif uvflg1 == int(101):
+								for i in range(uvcount):
+									var uvx = unsigned16_to_signed16(f.get_16())
+									var uvy = unsigned16_to_signed16(f.get_16())
+									uvx = float(uvx) / 4096.0
+									uvy = float(uvy) / 4096.0
+									uvs.append(Vector2(uvx,-uvy))
+								var offset1e = f.get_16()
+								if offset1e == int(0):
+									f.get_32()
+									var vcolcount = f.get_8()
+									var vcolflg1 = f.get_8()
+									if vcolflg1 == int(110):
+										for i in range(vcolcount):
+											var r = float(f.get_8()) / 127.0
+											var g = float(f.get_8()) / 127.0
+											var b = float(f.get_8()) / 127.0
+											var a = float(f.get_8()) / 127.0
+											vcols.append(Color(r,g,b,a))
+								elif offset1e == int(49157):
+									var vcolcount = f.get_8()
+									var vcolflg1 = f.get_8()
+									if vcolflg1 == int(110):
+										for i in range(vcolcount):
+											var r = float(f.get_8()) / 127.0
+											var g = float(f.get_8()) / 127.0
+											var b = float(f.get_8()) / 127.0
+											var a = float(f.get_8()) / 127.0
+											vcols.append(Color(r,g,b,a))
+						elif offset1a == int(32772):
+							var uvcount = f.get_8()
+							var uvflg1 = f.get_8()
+							if uvflg1 == int(109):
+								for i in range(uvcount):
+									var uvx = unsigned16_to_signed16(f.get_16())
+									var uvy = unsigned16_to_signed16(f.get_16())
+									uvx = float(uvx) / 4096.0
+									uvy = float(uvy) / 4096.0
+									f.get_32()
+									uvs.append(Vector2(uvx,-uvy))
+								var offset1c = f.get_16()
+								if offset1c == int(0):
+									f.get_32()
+									var vcolcount = f.get_8()
+									var vcolflg1 = f.get_8()
+									if vcolflg1 == int(110):
+										for i in range(vcolcount):
+											var r = float(f.get_8()) / 127.0
+											var g = float(f.get_8()) / 127.0
+											var b = float(f.get_8()) / 127.0
+											var a = float(f.get_8()) / 127.0
+											vcols.append(Color(r,g,b,a))
+								elif offset1c == int(49157):
+									var vcolcount = f.get_8()
+									var vcolflg1 = f.get_8()
+									if vcolflg1 == int(110):
+										for i in range(vcolcount):
+											var r = float(f.get_8()) / 127.0
+											var g = float(f.get_8()) / 127.0
+											var b = float(f.get_8()) / 127.0
+											var a = float(f.get_8()) / 127.0
+											vcols.append(Color(r,g,b,a))
+							elif uvflg1 == int(101):
+								for i in range(uvcount):
+									var uvx = unsigned16_to_signed16(f.get_16())
+									var uvy = unsigned16_to_signed16(f.get_16())
+									uvx = float(uvx) / 4096.0
+									uvy = float(uvy) / 4096.0
+									uvs.append(Vector2(uvx,-uvy))
+								var offset1b = f.get_16()
+								if offset1b == int(0):
+									f.get_32()
+									var vcolcount = f.get_8()
+									var vcolflg1 = f.get_8()
+									if vcolflg1 == int(110):
+										for i in range(vcolcount):
+											var r = float(f.get_8()) / 127.0
+											var g = float(f.get_8()) / 127.0
+											var b = float(f.get_8()) / 127.0
+											var a = float(f.get_8()) / 127.0
+											vcols.append(Color(r,g,b,a))
+								elif offset1b == int(49157):
+									var vcolcount = f.get_8()
+									var vcolflg1 = f.get_8()
+									if vcolflg1 == int(110):
+										for i in range(vcolcount):
+											var r = float(f.get_8()) / 127.0
+											var g = float(f.get_8()) / 127.0
+											var b = float(f.get_8()) / 127.0
+											var a = float(f.get_8()) / 127.0
+											vcols.append(Color(r,g,b,a))
+						elif offset1a == int(0):
+							f.get_32()
+							var vcolcount = f.get_8()
+							var vcolflg1 = f.get_8()
+							if vcolflg1 == int(110):
+								for i in range(vcolcount):
+									var r = float(f.get_8()) / 127.0
+									var g = float(f.get_8()) / 127.0
+									var b = float(f.get_8()) / 127.0
+									var a = float(f.get_8()) / 127.0
+									vcols.append(Color(r,g,b,a))
+						elif offset1a == int(49157):
+							var vcolcount = f.get_8()
+							var vcolflg1 = f.get_8()
+							if vcolflg1 == int(110):
+								for i in range(vcolcount):
+									var r = float(f.get_8()) / 127.0
+									var g = float(f.get_8()) / 127.0
+									var b = float(f.get_8()) / 127.0
+									var a = float(f.get_8()) / 127.0
+									vcols.append(Color(r,g,b,a))
+						elif offset1a == int(257):
+							f.get_16()
+							var offset1End = f.get_32()
+							if offset1End == int(335545088):
+								pass
+							
+									
+									
 	var mesh = ArrayMesh.new()
 	var arrays=[]
 	arrays.resize(Mesh.ARRAY_MAX)
 	
 	arrays[Mesh.ARRAY_VERTEX] = vertices
 	arrays[Mesh.ARRAY_INDEX] = faces
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_TEX_UV] = uvs
+	if vcols.size() == vertices.size():
+		arrays[Mesh.ARRAY_COLOR] = vcols
 	
 	if vertices.size() > 0 and faces.size() > 0:
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 		
 	var meshinstance = MeshInstance.new()
-	meshinstance.name = "GHG Mesh"
+	meshinstance.name = "GHG Mesh 0x03010001"
 	meshinstance.mesh = mesh
 	
 	var mat = SpatialMaterial.new()
 	mat.params_cull_mode = SpatialMaterial.CULL_DISABLED
+	mat.vertex_color_use_as_albedo = true
+	mat.vertex_color_is_srgb = false
+	mat.flags_transparent = true
 	meshinstance.material_override = mat
 	
 	root.add_child(meshinstance)
